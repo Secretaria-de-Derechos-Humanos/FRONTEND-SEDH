@@ -1172,29 +1172,21 @@ async subirComprobanteEmergencia(
   // ¿PUEDE ANULAR?
   // ───────────────────────────────────────────────────────────────────────────
 
-  puedeAnular(
-    solicitud: Solicitud
-  ): boolean {
+  puedeAnular(solicitud: Solicitud): boolean {
 
-    return (
+  const tieneAprobacionJefe =
+    !!solicitud.pri_aporbacion?.trim();
 
-      !!solicitud.idPermiso
+  return (
+    !!solicitud.idPermiso
+    && !tieneAprobacionJefe
+    && (
+      solicitud.nom_estado === 'EN PROCESO'
+      || solicitud.nom_estado === 'APROBADO'
+    )
+  );
 
-      &&
-
-      (
-        solicitud.nom_estado
-        === 'EN PROCESO'
-
-        ||
-
-        solicitud.nom_estado
-        === 'APROBADO'
-      )
-
-    );
-
-  }
+}
 
 
   // ───────────────────────────────────────────────────────────────────────────

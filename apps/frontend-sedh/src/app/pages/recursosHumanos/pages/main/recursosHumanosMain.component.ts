@@ -103,6 +103,9 @@ export class RecursosHumanosMainComponent {
 
   rolesPermitidos: [
     1,
+    2,
+    3,
+    4,
     5,
   ],
 },
@@ -177,6 +180,7 @@ export class RecursosHumanosMainComponent {
         2,
         3,
         5,
+        7,
       ],
     },
 
@@ -233,6 +237,7 @@ export class RecursosHumanosMainComponent {
   rolesPermitidos: [
     3,
     5,
+    7,
   ],
 },
 // =====================================================

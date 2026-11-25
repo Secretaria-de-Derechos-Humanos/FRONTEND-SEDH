@@ -635,6 +635,153 @@ this.totalLlegadasTardias.set(reporte?.total ?? data.length);
     });
   }
 
+exportarLlegadasTardiasExcel(): void {
+  const registros = this.llegadasTardias();
+
+  if (!registros.length) {
+    this.errorReporte.set('No hay llegadas tardías para exportar.');
+    return;
+  }
+
+  const encabezados = [
+    'Empleado',
+    'Correo',
+    'Dependencia',
+    'Fecha',
+    'Hora de entrada',
+    'Hora de llegada',
+    'Minutos de retraso',
+    'Motivo',
+    'Referencia',
+    'Estado',
+    'Minutos descontados',
+    'Fecha de registro',
+    'Registrado por',
+  ];
+
+  const filas = registros.map((p) => [
+    p.empleado ?? '',
+    p.emailInstitucional ?? '',
+    p.dependencia ?? '',
+    this.formatearFecha(p.fechaLlegada),
+    p.horaEntradaEstablecida ?? '',
+    p.horaLlegadaReal ?? '',
+    p.minutosRetraso ?? 0,
+    p.motivo ?? '',
+    p.referenciaDocumento ?? '',
+    p.estado ?? '',
+    p.minutosDescontados ?? 0,
+    p.fechaRegistro ? this.formatearFecha(p.fechaRegistro) : '',
+    p.registradoPor ?? '',
+  ]);
+
+  const hoja = XLSX.utils.aoa_to_sheet([
+    ['HISTORIAL DE LLEGADAS TARDÍAS'],
+    [`Período: ${this.fechaInicioReporte()} al ${this.fechaFinalReporte()}`],
+    [`Total de registros: ${registros.length}`],
+    [],
+    encabezados,
+    ...filas,
+  ]);
+
+  hoja['!cols'] = [
+    { wch: 30 },
+    { wch: 32 },
+    { wch: 28 },
+    { wch: 14 },
+    { wch: 16 },
+    { wch: 16 },
+    { wch: 18 },
+    { wch: 35 },
+    { wch: 25 },
+    { wch: 15 },
+    { wch: 20 },
+    { wch: 18 },
+    { wch: 30 },
+  ];
+
+  const libro = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(libro, hoja, 'Llegadas tardías');
+
+  XLSX.writeFile(
+    libro,
+    `Llegadas_Tardias_${this.fechaInicioReporte()}_${this.fechaFinalReporte()}.xlsx`,
+  );
+}
+
+exportarLlegadasTardiasPDF(): void {
+  const registros = this.llegadasTardias();
+
+  if (!registros.length) {
+    this.errorReporte.set('No hay llegadas tardías para exportar.');
+    return;
+  }
+
+  const doc = new jsPDF({
+    orientation: 'landscape',
+    unit: 'mm',
+    format: 'a3',
+  });
+
+  doc.setFontSize(16);
+  doc.text('Historial de llegadas tardías', 14, 15);
+
+  doc.setFontSize(10);
+  doc.text(
+    `Período: ${this.fechaInicioReporte()} al ${this.fechaFinalReporte()}`,
+    14,
+    22,
+  );
+  doc.text(`Total de registros: ${registros.length}`, 14, 28);
+
+  autoTable(doc, {
+    startY: 34,
+    head: [[
+      'Empleado',
+      'Correo',
+      'Dependencia',
+      'Fecha',
+      'Entrada',
+      'Llegada real',
+      'Retraso',
+      'Motivo',
+      'Referencia',
+      'Estado',
+      'Min. descontados',
+    ]],
+    body: registros.map((p) => [
+      p.empleado ?? '',
+      p.emailInstitucional ?? '',
+      p.dependencia ?? '',
+      this.formatearFecha(p.fechaLlegada),
+      p.horaEntradaEstablecida ?? '',
+      p.horaLlegadaReal ?? '',
+      String(p.minutosRetraso ?? 0),
+      p.motivo ?? '',
+      p.referenciaDocumento ?? '',
+      p.estado ?? '',
+      String(p.minutosDescontados ?? 0),
+    ]),
+    styles: {
+      fontSize: 7,
+      cellPadding: 2,
+      overflow: 'linebreak',
+    },
+    headStyles: {
+      fontSize: 7,
+    },
+    margin: {
+      left: 10,
+      right: 10,
+    },
+  });
+
+  doc.save(
+    `Llegadas_Tardias_${this.fechaInicioReporte()}_${this.fechaFinalReporte()}.pdf`,
+  );
+}
+
+
   anularLlegadaTardia(registro: ReporteLlegadaTardia): void {
     if (registro.estado !== 'APROBADO' || this.anulandoLlegadaTardia()) return;
     const confirmar = window.confirm(

@@ -351,6 +351,23 @@
         <button type="button" class="submit-button" [disabled]="consultandoLlegadasTardias()" (click)="consultarReporteLlegadasTardias()">
           {{ consultandoLlegadasTardias() ? 'Consultando...' : 'Consultar historial' }}
         </button>
+
+<div class="reportes-exportar">
+  <button
+    type="button"
+    [disabled]="consultandoLlegadasTardias() || llegadasTardias().length === 0"
+    (click)="exportarLlegadasTardiasExcel()">
+    Exportar Excel (.xlsx)
+  </button>
+
+  <button
+    type="button"
+    [disabled]="consultandoLlegadasTardias() || llegadasTardias().length === 0"
+    (click)="exportarLlegadasTardiasPDF()">
+    Exportar PDF
+  </button>
+</div>
+
       </div>
       @if (errorReporte()) { <div class="alert alert-error" role="alert">{{ errorReporte() }}</div> }
       @if (mensajeReporte()) { <div class="alert alert-success" role="status">{{ mensajeReporte() }}</div> }

@@ -359,9 +359,9 @@ export const appRoutes: Route[] = [
 
         canActivate: [rolesGuard],
 
-        data: {
-          roles: [3, 5],
-        },
+       data: {
+  roles: [3, 5, 7],
+},
 
         loadComponent: () =>
           import(
@@ -554,13 +554,6 @@ export const appRoutes: Route[] = [
     rolesGuard,
   ],
 
-  data: {
-    roles: [
-      1,
-      5,
-    ],
-  },
-
   loadComponent: () =>
     import(
       './pages/constancias/solicitar-constancia/solicitar-constancia.component'
@@ -586,6 +579,7 @@ export const appRoutes: Route[] = [
     roles: [
       3,
       5,
+      7,
     ],
   },
 

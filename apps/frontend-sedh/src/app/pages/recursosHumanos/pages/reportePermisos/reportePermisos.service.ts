@@ -14,8 +14,9 @@ export interface RegistroPermiso {
   tipo: string;
   horaSalida: string;
   horaRetorno: string;
-  horasPermiso: string;
+  horasPermiso?: string;
   horasSolicitadas?: string;
+  tiempoUtilizado?: string;
   tiempoPendiente?: string;
   horasDisponibles: string;
   estadoRetorno?: string;

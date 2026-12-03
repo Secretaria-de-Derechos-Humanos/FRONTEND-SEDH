@@ -169,7 +169,9 @@ async exportarExcel(): Promise<void> {
   'Horas solicitadas',
   'Hora salida',
   'Hora retorno',
-  'Tiempo de permiso',
+  'Tiempo utilizado',
+  'Tiempo pendiente',
+  'Estado de retorno',
   'Motivo',
   'Fecha de registro',
   'Observaciones',
@@ -192,7 +194,9 @@ for (const registro of personales) {
     registro.horasSolicitadas ?? 'Sin registro',
     registro.horaSalida ?? 'Sin registro',
     registro.horaRetorno ?? 'Sin registro',
-    this.formatearHorasPermiso(registro.horasPermiso),
+    registro.tiempoUtilizado ?? 'Sin registro',
+    registro.tiempoPendiente ?? 'Sin registro',
+    registro.estadoRetorno ?? 'Sin registro',
     registro.motivo ?? '',
     registro.fechaRegistro
       ? this.formatearFecha(registro.fechaRegistro)
@@ -220,7 +224,9 @@ for (const registro of oficiales) {
     'No aplica',
     registro.horaSalida ?? 'Sin registro',
     registro.horaRetorno ?? 'Sin registro',
-    this.formatearHorasPermiso(registro.horasPermiso),
+    'No aplica',
+    'No aplica',
+    registro.estadoRetorno ?? 'Sin registro',
     registro.motivo ?? '',
     registro.fechaRegistro
       ? this.formatearFecha(registro.fechaRegistro)
@@ -231,33 +237,35 @@ for (const registro of oficiales) {
 }
 
     const hoja = utils.aoa_to_sheet(filas);
+hoja['!cols'] = [
+  { wch: 35 },
+  { wch: 30 },
+  { wch: 14 },
+  { wch: 22 },
+  { wch: 18 },
+  { wch: 14 },
+  { wch: 18 },
+  { wch: 18 },
+  { wch: 18 },
+  { wch: 20 },
+  { wch: 35 },
+  { wch: 18 },
+  { wch: 40 },
+  { wch: 20 },
+];
 
-    hoja['!cols'] = [
-      { wch: 35 },
-      { wch: 30 },
-      { wch: 14 },
-      { wch: 22 },
-      { wch: 14 },
-      { wch: 14 },
-      { wch: 18 },
-      { wch: 35 },
-      { wch: 18 },
-      { wch: 40 },
-      { wch: 20 },
-    ];
+const filaOficiales = personales.length + 4;
 
-    const filaOficiales = personales.length + 4;
-
-    hoja['!merges'] = [
-      {
-        s: { r: 0, c: 0 },
-        e: { r: 0, c: 10 },
-      },
-      {
-        s: { r: filaOficiales, c: 0 },
-        e: { r: filaOficiales, c: 10 },
-      },
-    ];
+hoja['!merges'] = [
+  {
+    s: { r: 0, c: 0 },
+    e: { r: 0, c: 13 },
+  },
+  {
+    s: { r: filaOficiales, c: 0 },
+    e: { r: filaOficiales, c: 13 },
+  },
+];
 
     const libro = utils.book_new();
 
@@ -352,17 +360,23 @@ for (const registro of oficiales) {
         for (const [empleado, registros] of porEmpleado) {
           registros.forEach((registro, indice) => {
            body.push([
-  indice === 0 ? empleado : '',
-  this.formatearFecha(registro.fecha),
-  registro.tipo,
-  registro.tipo?.toLowerCase().includes('personal')
-    ? registro.horasSolicitadas ?? 'Sin registro'
-    : 'No aplica',
-  registro.horaSalida ?? 'Sin registro',
-  registro.horaRetorno ?? 'Sin registro',
-  this.formatearHorasPermiso(registro.horasPermiso),
-  registro.horasDisponibles ?? '',
-]);
+            indice === 0 ? empleado : '',
+            this.formatearFecha(registro.fecha),
+            registro.tipo,
+            registro.tipo?.toLowerCase().includes('personal')
+              ? registro.horasSolicitadas ?? 'Sin registro'
+              : 'No aplica',
+            registro.horaSalida ?? 'Sin registro',
+            registro.horaRetorno ?? 'Sin registro',
+            registro.tipo?.toLowerCase().includes('personal')
+              ? registro.tiempoUtilizado ?? 'Sin registro'
+              : 'No aplica',
+            registro.tipo?.toLowerCase().includes('personal')
+              ? registro.tiempoPendiente ?? 'Sin registro'
+              : 'No aplica',
+            registro.estadoRetorno ?? 'Sin registro',
+            registro.horasDisponibles ?? '',
+          ]);
           });
         }
 
@@ -372,7 +386,7 @@ for (const registro of oficiales) {
             [
               {
                 content: dependencia.dependencia,
-                colSpan: 8,
+                colSpan: 10,
                 styles: {
                   fillColor: [38, 77, 160],
                   textColor: [255, 255, 255],
@@ -382,16 +396,18 @@ for (const registro of oficiales) {
               },
             ],
             [
-              'Empleado',
-              'Fecha',
-              'Tipo de permiso',
-              'Horas solicitadas',
-              'Hora salida',
-              'Hora retorno',
-              'Tiempo utilizado',
-              'Horas disponibles',
-            ],
-          ],
+          'Empleado',
+          'Fecha',
+          'Tipo de permiso',
+          'Horas solicitadas',
+          'Hora salida',
+          'Hora retorno',
+          'Tiempo utilizado',
+          'Tiempo pendiente',
+          'Estado de retorno',
+          'Horas disponibles',
+        ],
+                  ],
           body,
           theme: 'striped',
           headStyles: {
@@ -407,16 +423,18 @@ for (const registro of oficiales) {
           alternateRowStyles: {
             fillColor: [247, 249, 252],
           },
-        columnStyles: {
-  0: { cellWidth: 38 },
-  1: { cellWidth: 20 },
-  2: { cellWidth: 38 },
-  3: { cellWidth: 24 },
-  4: { cellWidth: 20 },
-  5: { cellWidth: 20 },
-  6: { cellWidth: 24 },
-  7: { cellWidth: 22 },
-},
+       columnStyles: {
+        0: { cellWidth: 34 },
+        1: { cellWidth: 19 },
+        2: { cellWidth: 34 },
+        3: { cellWidth: 23 },
+        4: { cellWidth: 19 },
+        5: { cellWidth: 19 },
+        6: { cellWidth: 19 },
+        7: { cellWidth: 19 },
+        8: { cellWidth: 22 },
+        9: { cellWidth: 20 },
+      },
           margin: {
             left: 14,
             right: 14,
@@ -482,35 +500,4 @@ for (const registro of oficiales) {
     return `${dia}/${mes}/${anio}`;
   }
 
-  private formatearHorasPermiso(
-    valor: string,
-  ): string {
-    if (!valor) {
-      return '';
-    }
-    const match = valor.match(
-      /([\d.]+)h\s*([\d.]+)m/,
-    );
-
-    if (!match) {
-      return valor;
-    }
-    const horas = Math.round(
-      Number.parseFloat(match[1]),
-    );
-    const minutos = Math.round(
-      Number.parseFloat(match[2]),
-    );
-    if (horas > 0 && minutos > 0) {
-      return `${horas}h ${minutos}m`;
-    }
-    if (horas > 0) {
-      return `${horas}h`;
-    }
-    if (minutos > 0) {
-      return `${minutos}m`;
-    }
-
-    return valor;
-  }
 }

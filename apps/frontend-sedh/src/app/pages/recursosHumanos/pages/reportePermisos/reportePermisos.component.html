@@ -173,23 +173,27 @@
     <th>Hora de salida</th>
     <th>Hora de retorno</th>
     <th>Tiempo utilizado</th>
+    <th>Tiempo pendiente</th>
+    <th>Estado de retorno</th>
     <th>Horas disponibles</th>
   </tr>
 </thead>
-            <tbody>
-              @for (reg of registrosSeleccionados(); track $index; let i = $index) {
-                <tr [class.emp-par]="i % 2 === 0" [class.emp-impar]="i % 2 !== 0">
-                  <td>{{ reg.empleado }}</td>
-<td>{{ reg.fecha | date:'dd/MM/yyyy' }}</td>
-<td>{{ reg.tipo }}</td>
-<td>{{ reg.horasSolicitadas || 'No aplica' }}</td>
-<td>{{ reg.horaSalida }}</td>
-<td>{{ reg.horaRetorno }}</td>
-<td>{{ reg.horasPermiso }}</td>
-<td>{{ reg.horasDisponibles || 'N/A' }}</td>
-                </tr>
-              }
-            </tbody>
+<tbody>
+  @for (reg of registrosSeleccionados(); track $index; let i = $index) {
+    <tr [class.emp-par]="i % 2 === 0" [class.emp-impar]="i % 2 !== 0">
+      <td>{{ reg.empleado }}</td>
+      <td>{{ reg.fecha | date:'dd/MM/yyyy' }}</td>
+      <td>{{ reg.tipo }}</td>
+      <td>{{ reg.horasSolicitadas || 'No aplica' }}</td>
+      <td>{{ reg.horaSalida || 'Sin registro' }}</td>
+      <td>{{ reg.horaRetorno || 'Sin registro' }}</td>
+      <td>{{ reg.tiempoUtilizado || 'Sin registro' }}</td>
+      <td>{{ reg.tiempoPendiente || 'Sin registro' }}</td>
+      <td>{{ reg.estadoRetorno || 'Sin registro' }}</td>
+      <td>{{ reg.horasDisponibles || 'N/A' }}</td>
+    </tr>
+  }
+</tbody>
           </table>
         </div>
       </div>

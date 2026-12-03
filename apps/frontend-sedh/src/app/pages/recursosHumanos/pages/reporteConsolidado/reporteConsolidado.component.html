@@ -1,0 +1,84 @@
+
+<section class="re-contenedor">
+  <header class="re-encabezado">
+    <div>
+      <h1>Reportes Consolidados</h1>
+      <p>
+        Consulta y exporta los permisos personales, permisos oficiales
+        y llegadas tardías en un solo archivo Excel.
+      </p>
+    </div>
+  </header>
+
+  <div class="re-filtros">
+    <div class="re-campo">
+      <label for="mes">Mes</label>
+      <select id="mes" [(ngModel)]="mes">
+        @for (item of meses; track item.valor) {
+          <option [ngValue]="item.valor">{{ item.nombre }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="re-campo">
+      <label for="anio">Año</label>
+      <select id="anio" [(ngModel)]="anio">
+        @for (item of anios; track item) {
+          <option [ngValue]="item">{{ item }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="re-acciones">
+      <button
+        type="button"
+        class="re-btn re-btn-consultar"
+        (click)="consultar()"
+        [disabled]="cargando()"
+      >
+        {{ cargando() ? 'Consultando...' : 'Consultar' }}
+      </button>
+
+      <button
+        type="button"
+        class="re-btn re-btn-excel"
+        (click)="exportarExcel()"
+        [disabled]="!consultado() || cargando()"
+      >
+        Exportar Excel
+      </button>
+    </div>
+  </div>
+
+  @if (error()) {
+    <div class="re-error">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <div class="re-mensaje">Consultando información...</div>
+  }
+
+  @if (consultado() && !cargando()) {
+    <div class="re-resumen">
+      <article class="re-tarjeta">
+        <span>Permisos personales</span>
+        <strong>{{ permisosPersonales().length }}</strong>
+      </article>
+
+      <article class="re-tarjeta">
+        <span>Permisos oficiales</span>
+        <strong>{{ permisosOficiales().length }}</strong>
+      </article>
+
+      <article class="re-tarjeta">
+        <span>Llegadas tardías</span>
+        <strong>{{ llegadasTardias().length }}</strong>
+      </article>
+    </div>
+
+    <div class="re-nota">
+      Los tres reportes se incluirán en un único archivo Excel,
+      cada uno en una pestaña independiente.
+    </div>
+  }
+</section>

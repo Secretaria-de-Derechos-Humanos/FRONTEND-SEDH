@@ -1,0 +1,145 @@
+
+.re-contenedor {
+  width: 100%;
+  padding: 24px;
+  color: var(--sedh-text, #263238);
+}
+
+.re-encabezado {
+  margin-bottom: 24px;
+}
+
+.re-encabezado h1 {
+  margin: 0 0 8px;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.re-encabezado p {
+  margin: 0;
+  color: var(--sedh-muted, #687782);
+  font-size: 14px;
+}
+
+.re-filtros {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--sedh-border, #e0e5e9);
+  border-radius: 12px;
+  background: var(--sedh-card, #fff);
+}
+
+.re-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 170px;
+}
+
+.re-campo label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.re-campo select {
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--sedh-border, #d5dce1);
+  border-radius: 7px;
+  background: var(--sedh-card, #fff);
+  color: inherit;
+}
+
+.re-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.re-btn {
+  min-height: 40px;
+  padding: 9px 18px;
+  border: 0;
+  border-radius: 7px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.re-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.re-btn-consultar {
+  background: var(--sedh-primary, #174b78);
+  color: #fff;
+}
+
+.re-btn-excel {
+  background: #16834a;
+  color: #fff;
+}
+
+.re-resumen {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 24px;
+}
+
+.re-tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px;
+  border: 1px solid var(--sedh-border, #e0e5e9);
+  border-radius: 12px;
+  background: var(--sedh-card, #fff);
+}
+
+.re-tarjeta span {
+  color: var(--sedh-muted, #687782);
+  font-size: 14px;
+}
+
+.re-tarjeta strong {
+  font-size: 28px;
+}
+
+.re-nota,
+.re-mensaje,
+.re-error {
+  margin-top: 20px;
+  padding: 16px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.re-nota,
+.re-mensaje {
+  background: var(--sedh-card, #fff);
+  border: 1px solid var(--sedh-border, #e0e5e9);
+}
+
+.re-error {
+  background: #fff0f0;
+  color: #a52626;
+}
+
+@media (max-width: 700px) {
+  .re-resumen {
+    grid-template-columns: 1fr;
+  }
+
+  .re-filtros {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .re-campo {
+    width: 100%;
+  }
+}

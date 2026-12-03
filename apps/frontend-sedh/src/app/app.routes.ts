@@ -348,6 +348,34 @@ export const appRoutes: Route[] = [
           ),
       },
 
+      // =======================================================
+      // REPORTES CONSOLIDADOS DE RECURSOS HUMANOS
+      // ROLES: 3, 5
+      // =======================================================
+
+      {
+        path: 'rrhh/reportes-consolidados',
+
+        canActivate: [
+          rolesGuard,
+        ],
+
+        data: {
+          roles: [
+            3,
+            5,
+          ],
+        },
+
+        loadComponent: () =>
+          import(
+            './pages/recursosHumanos/pages/reporteConsolidado/reporteConsolidado.component'
+          ).then(
+            (m) =>
+              m.ReporteConsolidadoComponent,
+          ),
+      },
+
 
       // =======================================================
       // REGISTRO DE PERMISOS MANUALES

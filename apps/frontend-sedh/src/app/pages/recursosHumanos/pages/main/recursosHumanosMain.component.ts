@@ -146,6 +146,25 @@ export class RecursosHumanosMainComponent {
         ],
       },
 
+
+      // =====================================================
+      // REPORTES CONSOLIDADOS
+      // ROLES: 3, 5
+      // =====================================================
+
+      {
+        label: 'Reportes Consolidados',
+
+        imageUrl: 'LogoReportePermisos-RRHH.png',
+
+        route: '/rrhh/reportes-consolidados',
+
+        rolesPermitidos: [
+          3,
+          5,
+        ],
+      },
+
       // =====================================================
       // REGISTRO DE PERMISOS MANUALES
       // ROLES: 3, 5

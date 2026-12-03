@@ -36,6 +36,13 @@ interface VincularUsuarioEmpleadoPayload {
     idMunicipio: number | null;
   };
 }
+interface JefeInmediato {
+  identidad: string;
+  nombre: string;
+  email: string;
+  cargo: string | null;
+  dependencia: string | null;
+}
 
 @Component({
   selector: 'app-crear-empleado',
@@ -67,7 +74,7 @@ export class CrearEmpleadoComponent implements OnInit {
   readonly sexos = signal<OpcionCatalogo[]>([]);
   readonly estadosCiviles = signal<OpcionCatalogo[]>([]);
   readonly municipios = signal<OpcionCatalogo[]>([]);
-
+  readonly jefesInmediatos = signal<JefeInmediato[]>([]);
   readonly fechaMaxima =
     new Date().toISOString().slice(0, 10);
 
@@ -251,6 +258,28 @@ export class CrearEmpleadoComponent implements OnInit {
               ],
             ),
           );
+          this.jefesInmediatos.set(
+  (Array.isArray(datos['jefesInmediatos'])
+    ? datos['jefesInmediatos']
+    : []
+  )
+    .map((elemento: unknown) => {
+      const jefe = elemento as Record<string, unknown>;
+
+      return {
+        identidad: String(jefe['identidad'] ?? '').trim(),
+        nombre: String(jefe['nombre'] ?? '').trim(),
+        email: String(jefe['email'] ?? '').trim(),
+        cargo: jefe['cargo']
+          ? String(jefe['cargo'])
+          : null,
+        dependencia: jefe['dependencia']
+          ? String(jefe['dependencia'])
+          : null,
+      };
+    })
+    .filter((jefe) => jefe.identidad !== ''),
+);
 
           this.cargandoCatalogos.set(false);
         },

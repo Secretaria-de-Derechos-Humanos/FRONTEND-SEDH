@@ -164,27 +164,29 @@
       <div class="re-modal-body">
         <div class="re-modal-scroll">
           <table class="re-modal-table">
-            <thead>
-              <tr>
-                <th>Empleado</th>
-                <th>Fecha de solicitud</th>
-                <th>Tipo de permiso</th>
-                <th>Hora de salida</th>
-                <th>Hora de retorno</th>
-                <th>Tiempo de permiso</th>
-                <th>Horas disponibles</th>
-              </tr>
-            </thead>
+           <thead>
+  <tr>
+    <th>Empleado</th>
+    <th>Fecha de solicitud</th>
+    <th>Tipo de permiso</th>
+    <th>Horas solicitadas</th>
+    <th>Hora de salida</th>
+    <th>Hora de retorno</th>
+    <th>Tiempo utilizado</th>
+    <th>Horas disponibles</th>
+  </tr>
+</thead>
             <tbody>
               @for (reg of registrosSeleccionados(); track $index; let i = $index) {
                 <tr [class.emp-par]="i % 2 === 0" [class.emp-impar]="i % 2 !== 0">
                   <td>{{ reg.empleado }}</td>
-                  <td>{{ reg.fecha | date:'dd/MM/yyyy' }}</td>
-                  <td>{{ reg.tipo }}</td>
-                  <td>{{ reg.horaSalida }}</td>
-                  <td>{{ reg.horaRetorno }}</td>
-                  <td>{{ reg.horasPermiso }}</td>
-                  <td>{{ reg.horasDisponibles || 'N/A' }}</td>
+<td>{{ reg.fecha | date:'dd/MM/yyyy' }}</td>
+<td>{{ reg.tipo }}</td>
+<td>{{ reg.horasSolicitadas || 'No aplica' }}</td>
+<td>{{ reg.horaSalida }}</td>
+<td>{{ reg.horaRetorno }}</td>
+<td>{{ reg.horasPermiso }}</td>
+<td>{{ reg.horasDisponibles || 'N/A' }}</td>
                 </tr>
               }
             </tbody>

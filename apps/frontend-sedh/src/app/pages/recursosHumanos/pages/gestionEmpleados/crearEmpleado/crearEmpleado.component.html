@@ -309,18 +309,37 @@
           </select>
         </div>
 
-        <div class="grupo">
-          <label for="idSupInmediato">
-            Identidad del superior inmediato
-          </label>
+       <div class="grupo">
+  <label for="idSupInmediato">
+    Jefe inmediato
+  </label>
 
-          <input
-            id="idSupInmediato"
-            type="text"
-            maxlength="15"
-            formControlName="idSupInmediato"
-          >
-        </div>
+  <select
+    id="idSupInmediato"
+    formControlName="idSupInmediato"
+  >
+    <option value="">
+      Seleccione un jefe inmediato
+    </option>
+
+    @for (
+      jefe of jefesInmediatos();
+      track jefe.identidad
+    ) {
+      <option [value]="jefe.identidad">
+        {{ jefe.nombre }}
+        — {{ jefe.identidad }}
+        — {{ jefe.cargo || 'Sin cargo' }}
+      </option>
+    }
+  </select>
+
+  @if (jefesInmediatos().length === 0) {
+    <small>
+      No hay jefes inmediatos disponibles.
+    </small>
+  }
+</div>
 
         <div class="grupo grupo-checkbox">
           <label>

@@ -161,69 +161,74 @@ async exportarExcel(): Promise<void> {
       r.tipo?.toLowerCase().includes('oficial')
     );
 
-    const encabezados = [
-      'Dependencia',
-      'Empleado',
-      'Fecha',
-      'Tipo de permiso',
-      'Hora salida',
-      'Hora retorno',
-      'Tiempo de permiso',
-      'Motivo',
-      'Fecha de registro',
-      'Observaciones',
-      'Horas disponibles',
-    ];
+ const encabezados = [
+  'Dependencia',
+  'Empleado',
+  'Fecha',
+  'Tipo de permiso',
+  'Horas solicitadas',
+  'Hora salida',
+  'Hora retorno',
+  'Tiempo de permiso',
+  'Motivo',
+  'Fecha de registro',
+  'Observaciones',
+  'Horas disponibles',
+];
 
     const filas: any[][] = [];
 
     // PERMISOS PERSONALES
-    filas.push(['PERMISOS PERSONALES']);
-    filas.push(encabezados);
+   // PERMISOS PERSONALES
+filas.push(['PERMISOS PERSONALES']);
+filas.push(encabezados);
 
-    for (const registro of personales) {
-      filas.push([
-        registro.dependencia ?? '',
-        registro.empleado ?? '',
-        this.formatearFecha(registro.fecha),
-        registro.tipo ?? '',
-        registro.horaSalida ?? '',
-        registro.horaRetorno ?? '',
-        this.formatearHorasPermiso(registro.horasPermiso),
-        registro.motivo ?? '',
-        registro.fechaRegistro
-          ? this.formatearFecha(registro.fechaRegistro)
-          : '',
-        registro.observacion ?? '',
-        registro.horasDisponibles ?? '',
-      ]);
-    }
+for (const registro of personales) {
+  filas.push([
+    registro.dependencia ?? '',
+    registro.empleado ?? '',
+    this.formatearFecha(registro.fecha),
+    registro.tipo ?? '',
+    registro.horasSolicitadas ?? 'Sin registro',
+    registro.horaSalida ?? 'Sin registro',
+    registro.horaRetorno ?? 'Sin registro',
+    this.formatearHorasPermiso(registro.horasPermiso),
+    registro.motivo ?? '',
+    registro.fechaRegistro
+      ? this.formatearFecha(registro.fechaRegistro)
+      : '',
+    registro.observacion ?? '',
+    registro.horasDisponibles ?? '',
+  ]);
+}
 
     // Separación entre secciones
     filas.push([]);
     filas.push([]);
 
     // PERMISOS OFICIALES
-    filas.push(['PERMISOS OFICIALES']);
-    filas.push(encabezados);
+   // PERMISOS OFICIALES
+filas.push(['PERMISOS OFICIALES']);
+filas.push(encabezados);
 
-    for (const registro of oficiales) {
-      filas.push([
-        registro.dependencia ?? '',
-        registro.empleado ?? '',
-        this.formatearFecha(registro.fecha),
-        registro.tipo ?? '',
-        registro.horaSalida ?? '',
-        registro.horaRetorno ?? '',
-        this.formatearHorasPermiso(registro.horasPermiso),
-        registro.motivo ?? '',
-        registro.fechaRegistro
-          ? this.formatearFecha(registro.fechaRegistro)
-          : '',
-        registro.observacion ?? '',
-        registro.horasDisponibles ?? '',
-      ]);
-    }
+for (const registro of oficiales) {
+  filas.push([
+    registro.dependencia ?? '',
+    registro.empleado ?? '',
+    this.formatearFecha(registro.fecha),
+    registro.tipo ?? '',
+    'No aplica',
+    registro.horaSalida ?? 'Sin registro',
+    registro.horaRetorno ?? 'Sin registro',
+    this.formatearHorasPermiso(registro.horasPermiso),
+    registro.motivo ?? '',
+    registro.fechaRegistro
+      ? this.formatearFecha(registro.fechaRegistro)
+      : '',
+    registro.observacion ?? '',
+    registro.horasDisponibles ?? '',
+  ]);
+}
 
     const hoja = utils.aoa_to_sheet(filas);
 
@@ -346,17 +351,18 @@ async exportarExcel(): Promise<void> {
 
         for (const [empleado, registros] of porEmpleado) {
           registros.forEach((registro, indice) => {
-            body.push([
-              indice === 0 ? empleado : '',
-              this.formatearFecha(registro.fecha),
-              registro.tipo,
-              registro.horaSalida,
-              registro.horaRetorno,
-              this.formatearHorasPermiso(
-                registro.horasPermiso,
-              ),
-              registro.horasDisponibles ?? '',
-            ]);
+           body.push([
+  indice === 0 ? empleado : '',
+  this.formatearFecha(registro.fecha),
+  registro.tipo,
+  registro.tipo?.toLowerCase().includes('personal')
+    ? registro.horasSolicitadas ?? 'Sin registro'
+    : 'No aplica',
+  registro.horaSalida ?? 'Sin registro',
+  registro.horaRetorno ?? 'Sin registro',
+  this.formatearHorasPermiso(registro.horasPermiso),
+  registro.horasDisponibles ?? '',
+]);
           });
         }
 
@@ -366,7 +372,7 @@ async exportarExcel(): Promise<void> {
             [
               {
                 content: dependencia.dependencia,
-                colSpan: 7,
+                colSpan: 8,
                 styles: {
                   fillColor: [38, 77, 160],
                   textColor: [255, 255, 255],
@@ -379,9 +385,10 @@ async exportarExcel(): Promise<void> {
               'Empleado',
               'Fecha',
               'Tipo de permiso',
+              'Horas solicitadas',
               'Hora salida',
               'Hora retorno',
-              'Tiempo de permiso',
+              'Tiempo utilizado',
               'Horas disponibles',
             ],
           ],
@@ -400,15 +407,16 @@ async exportarExcel(): Promise<void> {
           alternateRowStyles: {
             fillColor: [247, 249, 252],
           },
-          columnStyles: {
-            0: { cellWidth: 44 },
-            1: { cellWidth: 22 },
-            2: { cellWidth: 42 },
-            3: { cellWidth: 22 },
-            4: { cellWidth: 22 },
-            5: { cellWidth: 26 },
-            6: { cellWidth: 26 },
-          },
+        columnStyles: {
+  0: { cellWidth: 38 },
+  1: { cellWidth: 20 },
+  2: { cellWidth: 38 },
+  3: { cellWidth: 24 },
+  4: { cellWidth: 20 },
+  5: { cellWidth: 20 },
+  6: { cellWidth: 24 },
+  7: { cellWidth: 22 },
+},
           margin: {
             left: 14,
             right: 14,

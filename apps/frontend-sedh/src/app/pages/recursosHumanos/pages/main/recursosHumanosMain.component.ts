@@ -84,7 +84,7 @@ export class RecursosHumanosMainComponent {
       },
       {
   label: 'Mis llegadas tardías',
-  imageUrl: 'Registro_permisos.png',
+  imageUrl: 'Llegadas_tardias.png',
   route: '/rrhh/mis-llegadas-tardias',
   rolesPermitidos: [1, 2, 3, 4, 5],
 },
@@ -155,7 +155,7 @@ export class RecursosHumanosMainComponent {
       {
         label: 'Reportes Consolidados',
 
-        imageUrl: 'LogoReportePermisos-RRHH.png',
+        imageUrl: 'Reportes_consolidados.png',
 
         route: '/rrhh/reportes-consolidados',
 

@@ -1,0 +1,585 @@
+
+<section class="aa-contenedor">
+
+  <!-- ENCABEZADO -->
+  <div class="aa-encabezado">
+    <div>
+      <h1>Auditoría de Asistencia</h1>
+      <p>
+        Análisis y comparación de permisos, justificaciones y marcaciones
+        de asistencia.
+      </p>
+    </div>
+  </div>
+
+  <!-- CARGA DE ARCHIVOS -->
+  <div class="aa-archivos">
+
+    <div class="aa-archivo">
+      <label for="archivo-consolidado">
+        <strong>1. Reporte consolidado</strong>
+        <span>Permisos personales, oficiales y llegadas tardías.</span>
+      </label>
+
+      <input
+        id="archivo-consolidado"
+        class="aa-archivo-input"
+        type="file"
+        accept=".xlsx"
+        (change)="seleccionarArchivo('reporteConsolidado', $event)"
+      />
+
+      @if (reporteConsolidado()) {
+        <small>{{ reporteConsolidado()?.name }}</small>
+      }
+    </div>
+
+    <div class="aa-archivo">
+      <label for="archivo-asistencia">
+        <strong>2. Libro de asistencia</strong>
+        <span>Archivo Excel con las marcaciones del reloj.</span>
+      </label>
+
+      <input
+        id="archivo-asistencia"
+        class="aa-archivo-input"
+        type="file"
+        accept=".xlsx"
+        (change)="seleccionarArchivo('asistencia', $event)"
+      />
+
+      @if (asistencia()) {
+        <small>{{ asistencia()?.name }}</small>
+      }
+    </div>
+
+    <div class="aa-archivo">
+      <label for="archivo-justificaciones">
+        <strong>3. Justificaciones adicionales</strong>
+        <span>Archivo Excel con las justificaciones recibidas por RRHH.</span>
+      </label>
+
+      <input
+        id="archivo-justificaciones"
+        class="aa-archivo-input"
+        type="file"
+        accept=".xlsx"
+        (change)="seleccionarArchivo('justificaciones', $event)"
+      />
+
+      @if (justificaciones()) {
+        <small>{{ justificaciones()?.name }}</small>
+      }
+    </div>
+
+  </div>
+
+  <!-- ACCIONES -->
+  <div class="aa-acciones">
+    <button
+      type="button"
+      class="aa-btn-principal"
+      [disabled]="cargando()"
+      (click)="analizar()"
+    >
+      {{ cargando() ? 'Analizando archivos...' : 'Analizar asistencia' }}
+    </button>
+
+    <button
+      type="button"
+      class="aa-btn-secundario"
+      [disabled]="cargando()"
+      (click)="limpiar()"
+    >
+      Limpiar
+    </button>
+  </div>
+
+  <!-- ERROR -->
+  @if (error()) {
+    <div class="aa-alerta aa-alerta-error" role="alert">
+      {{ error() }}
+    </div>
+  }
+
+  <!-- CARGANDO -->
+  @if (cargando()) {
+    <div class="aa-cargando" role="status">
+      Procesando los archivos y comparando los registros...
+    </div>
+  }
+
+  <!-- RESULTADOS -->
+  @if (resultado(); as resultado) {
+
+    <!-- RESUMEN GENERAL -->
+    <section class="aa-seccion">
+      <div class="aa-titulo-seccion">
+        <div>
+          <h2>Resumen del análisis</h2>
+          <p>Registros encontrados en los tres archivos.</p>
+        </div>
+      </div>
+
+      <div class="aa-resumen">
+
+        <div class="aa-tarjeta-resumen">
+          <span>Permisos personales</span>
+          <strong>{{ resultado.resumen.permisosPersonales }}</strong>
+        </div>
+
+        <div class="aa-tarjeta-resumen">
+          <span>Permisos oficiales</span>
+          <strong>{{ resultado.resumen.permisosOficiales }}</strong>
+        </div>
+
+        <div class="aa-tarjeta-resumen">
+          <span>Llegadas tardías</span>
+          <strong>{{ resultado.resumen.llegadasTardias }}</strong>
+        </div>
+
+        <div class="aa-tarjeta-resumen">
+          <span>Marcaciones de asistencia</span>
+          <strong>{{ resultado.resumen.registrosAsistencia }}</strong>
+        </div>
+
+        <div class="aa-tarjeta-resumen">
+          <span>Justificaciones adicionales</span>
+          <strong>{{ resultado.resumen.justificaciones }}</strong>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- EQUIVALENCIAS -->
+    <section class="aa-seccion">
+      <div class="aa-titulo-seccion">
+        <div>
+          <h2>Equivalencia de empleados</h2>
+          <p>
+            Comparación de los nombres del reporte consolidado
+            con los nombres del libro de asistencia.
+          </p>
+        </div>
+      </div>
+
+      <div class="aa-resumen">
+
+        <div class="aa-tarjeta-resumen">
+          <span>Coincidencias exactas</span>
+          <strong>{{ resultado.equivalencias.totalCoincidenciasExactas }}</strong>
+        </div>
+
+        <div class="aa-tarjeta-resumen">
+          <span>Pendientes</span>
+          <strong>{{ resultado.equivalencias.totalPendientes }}</strong>
+        </div>
+
+        <div class="aa-tarjeta-resumen">
+          <span>Ambiguos</span>
+          <strong>{{ resultado.equivalencias.totalAmbiguos }}</strong>
+        </div>
+
+      </div>
+
+      @if (resultado.equivalencias.pendientes.length > 0) {
+        <h3>Empleados pendientes de equivalencia</h3>
+
+        <div class="aa-tabla-contenedor">
+          <table class="aa-tabla">
+            <thead>
+              <tr>
+                <th>Empleado</th>
+                <th>Correo</th>
+                <th>Motivo</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (
+                item of resultado.equivalencias.pendientes;
+                track $index
+              ) {
+                <tr>
+                  <td>{{ item.empleado }}</td>
+                  <td>{{ item.correo }}</td>
+                  <td>{{ item.motivo }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <!-- CRUCE DE JUSTIFICACIONES -->
+    <section class="aa-seccion">
+      <div class="aa-titulo-seccion">
+        <div>
+          <h2>Verificación de justificaciones</h2>
+          <p>
+            Cruce de permisos personales y oficiales con el archivo
+            adicional de justificaciones.
+          </p>
+        </div>
+      </div>
+
+      <div class="aa-resumen">
+
+        <div class="aa-tarjeta-resumen">
+          <span>Permisos analizados</span>
+          <strong>{{ resultado.cruceJustificaciones.totalPermisosAnalizados }}</strong>
+        </div>
+
+        <div class="aa-tarjeta-resumen">
+          <span>Con justificación</span>
+          <strong>{{ resultado.cruceJustificaciones.totalConJustificacion }}</strong>
+        </div>
+
+        <div class="aa-tarjeta-resumen">
+          <span>Sin justificación</span>
+          <strong>{{ resultado.cruceJustificaciones.totalSinJustificacion }}</strong>
+        </div>
+
+        <div class="aa-tarjeta-resumen">
+          <span>No verificables</span>
+          <strong>{{ resultado.cruceJustificaciones.totalNoVerificables }}</strong>
+        </div>
+
+      </div>
+
+      <div class="aa-tabla-contenedor">
+        <table class="aa-tabla">
+          <thead>
+            <tr>
+              <th>Empleado</th>
+              <th>Tipo de permiso</th>
+              <th>Fecha inicial</th>
+              <th>Fecha final</th>
+              <th>Justificaciones encontradas</th>
+              <th>Estado</th>
+              <th>Observación</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (
+              item of resultado.cruceJustificaciones.resultados;
+              track $index
+            ) {
+              <tr>
+                <td>{{ item.empleado || '-' }}</td>
+                <td>{{ item.tipoPermiso || '-' }}</td>
+                <td>{{ item.fechaInicio || '-' }}</td>
+                <td>{{ item.fechaFinal || '-' }}</td>
+                <td>{{ item.totalJustificaciones }}</td>
+
+                <td>
+                  <span
+                    class="aa-estado"
+                    [class.aa-estado-ok]="item.estado === 'con_justificacion'"
+                    [class.aa-estado-revision]="item.estado === 'requiere_revision'"
+                    [class.aa-estado-error]="item.estado === 'no_verificable'"
+                  >
+                    {{ nombreEstado(item.estado) }}
+                  </span>
+                </td>
+
+                <td>{{ item.motivo || '-' }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7">No hay registros para mostrar.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- AUDITORÍA DE ASISTENCIA -->
+    <section class="aa-seccion">
+
+      <div class="aa-titulo-seccion">
+        <div>
+          <h2>Auditoría de asistencia</h2>
+          <p>
+            Registros de ausencias, inconsistencias y casos que requieren
+            revisión por parte de Recursos Humanos.
+          </p>
+        </div>
+      </div>
+
+      <!-- RESUMEN DE ASISTENCIA -->
+      <div class="aa-resumen">
+
+        <div class="aa-tarjeta-resumen">
+          <span>Ausencias del reloj</span>
+          <strong>{{ resultado.auditoriaAsistencia.totalAusenciasReloj }}</strong>
+        </div>
+
+        <div class="aa-tarjeta-resumen">
+          <span>Inconsistencias</span>
+          <strong>{{ resultado.auditoriaAsistencia.totalInconsistencias }}</strong>
+        </div>
+
+        <div class="aa-tarjeta-resumen">
+          <span>Con respaldo</span>
+          <strong>{{ resultado.auditoriaAsistencia.totalConRespaldo }}</strong>
+        </div>
+
+        <div class="aa-tarjeta-resumen">
+          <span>Requieren revisión</span>
+          <strong>{{ resultado.auditoriaAsistencia.totalRequierenRevision }}</strong>
+        </div>
+
+        <div class="aa-tarjeta-resumen">
+          <span>No verificables</span>
+          <strong>{{ resultado.auditoriaAsistencia.totalNoVerificables }}</strong>
+        </div>
+
+      </div>
+
+      <!-- FILTROS -->
+      <div class="aa-filtros">
+
+        <div class="aa-filtro-titulo">
+          <h3>Filtrar resultados</h3>
+          <p>Selecciona el tipo de resultado que deseas consultar.</p>
+        </div>
+
+        <div class="aa-filtros-controles">
+
+          <button
+            type="button"
+            class="aa-filtro-btn"
+            [class.aa-filtro-activo]="filtroAuditoria() === 'todos'"
+            (click)="filtroAuditoria.set('todos')"
+          >
+            Todos
+          </button>
+
+          <button
+            type="button"
+            class="aa-filtro-btn"
+            [class.aa-filtro-activo]="filtroAuditoria() === 'inconsistencia_detectada'"
+            (click)="filtroAuditoria.set('inconsistencia_detectada')"
+          >
+            Inconsistencias
+          </button>
+
+          <button
+            type="button"
+            class="aa-filtro-btn"
+            [class.aa-filtro-activo]="filtroAuditoria() === 'requiere_revision'"
+            (click)="filtroAuditoria.set('requiere_revision')"
+          >
+            Requieren revisión
+          </button>
+
+          <button
+            type="button"
+            class="aa-filtro-btn"
+            [class.aa-filtro-activo]="filtroAuditoria() === 'no_verificable'"
+            (click)="filtroAuditoria.set('no_verificable')"
+          >
+            No verificables
+          </button>
+
+          <button
+            type="button"
+            class="aa-filtro-btn"
+            [class.aa-filtro-activo]="filtroAuditoria() === 'respaldado'"
+            (click)="filtroAuditoria.set('respaldado')"
+          >
+            Con respaldo
+          </button>
+
+        </div>
+
+        <!-- TOTAL Y EXPORTACIÓN -->
+        <div class="aa-filtro-resultado">
+
+          <span>
+            Resultados encontrados:
+            <strong>{{ resultadosFiltrados().length }}</strong>
+          </span>
+
+          <button
+            type="button"
+            class="aa-btn-excel"
+            [disabled]="resultadosFiltrados().length === 0"
+            (click)="exportarInconsistencias()"
+          >
+            Exportar resultados
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- TABLA DE RESULTADOS FILTRADOS -->
+      <div class="aa-tabla-contenedor">
+        <table class="aa-tabla">
+
+          <thead>
+            <tr>
+              <th>Empleado</th>
+              <th>Fecha</th>
+              <th>Origen</th>
+              <th>Estado</th>
+              <th>Detalle</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (
+              item of resultadosFiltrados();
+              track $index
+            ) {
+              <tr>
+                <td>{{ item.empleado || '-' }}</td>
+                <td>{{ item.fecha || '-' }}</td>
+                <td>{{ item.origen || '-' }}</td>
+
+                <td>
+                  <span
+                    class="aa-estado"
+                    [class.aa-estado-ok]="
+                      item.estado === 'con_respaldo' ||
+                      item.estado === 'con_justificacion' ||
+                      item.estado === 'coincide'
+                    "
+                    [class.aa-estado-revision]="
+                      item.estado === 'requiere_revision' ||
+                      item.estado === 'no_verificable'
+                    "
+                    [class.aa-estado-error]="
+                      item.estado === 'inconsistencia_detectada'
+                    "
+                  >
+                    {{ nombreEstado(item.estado) }}
+                  </span>
+                </td>
+
+                <td>{{ item.motivo || '-' }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5">
+                  No hay resultados para el filtro seleccionado.
+                </td>
+              </tr>
+            }
+          </tbody>
+
+        </table>
+      </div>
+
+    </section>
+
+    <!-- AUDITORÍA DE LLEGADAS TARDÍAS -->
+    <section class="aa-seccion">
+
+      <div class="aa-titulo-seccion">
+        <div>
+          <h2>Verificación de llegadas tardías</h2>
+          <p>
+            Comparación de la hora reportada con la hora registrada
+            en el libro de asistencia.
+          </p>
+        </div>
+      </div>
+
+      <div class="aa-resumen">
+
+        <div class="aa-tarjeta-resumen">
+          <span>Llegadas analizadas</span>
+          <strong>{{ resultado.auditoriaTardias.totalLlegadasAnalizadas }}</strong>
+        </div>
+
+        <div class="aa-tarjeta-resumen">
+          <span>Coinciden</span>
+          <strong>{{ resultado.auditoriaTardias.totalCoinciden }}</strong>
+        </div>
+
+        <div class="aa-tarjeta-resumen">
+          <span>Inconsistencias</span>
+          <strong>{{ resultado.auditoriaTardias.totalInconsistencias }}</strong>
+        </div>
+
+        <div class="aa-tarjeta-resumen">
+          <span>No verificables</span>
+          <strong>{{ resultado.auditoriaTardias.totalNoVerificables }}</strong>
+        </div>
+
+      </div>
+
+      <div class="aa-tabla-contenedor">
+        <table class="aa-tabla">
+
+          <thead>
+            <tr>
+              <th>Empleado</th>
+              <th>Correo</th>
+              <th>Fecha</th>
+              <th>Hora establecida</th>
+              <th>Hora reportada</th>
+              <th>Hora del reloj</th>
+              <th>Diferencia (minutos)</th>
+              <th>Estado</th>
+              <th>Observación</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (
+              item of resultado.auditoriaTardias.resultados;
+              track $index
+            ) {
+              <tr>
+                <td>{{ item.empleado || '-' }}</td>
+                <td>{{ item.correo || '-' }}</td>
+                <td>{{ item.fecha || '-' }}</td>
+                <td>{{ item.horaEstablecida || '-' }}</td>
+                <td>{{ item.horaReportada || '-' }}</td>
+                <td>{{ item.horaReloj || '-' }}</td>
+                <td>{{ item.diferenciaMinutos ?? '-' }}</td>
+
+                <td>
+                  <span
+                    class="aa-estado"
+                    [class.aa-estado-ok]="item.estado === 'coincide'"
+                    [class.aa-estado-error]="item.estado === 'inconsistencia_detectada'"
+                    [class.aa-estado-revision]="item.estado === 'no_verificable'"
+                  >
+                    {{ nombreEstado(item.estado) }}
+                  </span>
+                </td>
+
+                <td>{{ item.motivo || '-' }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="9">No hay llegadas tardías para mostrar.</td>
+              </tr>
+            }
+          </tbody>
+
+        </table>
+      </div>
+
+    </section>
+
+    <!-- NOTA INFORMATIVA -->
+    <div class="aa-nota">
+      <strong>Importante:</strong>
+      Los resultados son una herramienta de apoyo para Recursos Humanos.
+      Los casos que requieren revisión o no son verificables deben ser
+      analizados por el personal responsable. El sistema no aplica
+      sanciones automáticamente.
+    </div>
+
+  }
+
+</section>

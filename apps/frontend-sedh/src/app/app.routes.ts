@@ -375,6 +375,17 @@ export const appRoutes: Route[] = [
               m.ReporteConsolidadoComponent,
           ),
       },
+      {
+  path: 'rrhh/auditoria-asistencia',
+  canActivate: [rolesGuard],
+  data: {
+    roles: [3, 5],
+  },
+  loadComponent: () =>
+    import(
+      './pages/recursosHumanos/pages/auditoria-asistencia/auditoriaAsistencia.component'
+    ).then((m) => m.AuditoriaAsistenciaComponent),
+},
 
 
       // =======================================================

@@ -164,7 +164,12 @@ export class RecursosHumanosMainComponent {
           5,
         ],
       },
-
+      {
+        label: 'Auditoría de Asistencia',
+        imageUrl: 'Reportes_consolidados.png',
+        route: '/rrhh/auditoria-asistencia',
+        rolesPermitidos: [3, 5],
+      },
       // =====================================================
       // REGISTRO DE PERMISOS MANUALES
       // ROLES: 3, 5

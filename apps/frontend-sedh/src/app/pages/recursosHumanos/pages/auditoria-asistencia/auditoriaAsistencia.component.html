@@ -571,6 +571,106 @@
 
     </section>
 
+    <!-- AUDITORÍA DE COMPROBANTES DE EMERGENCIA -->
+    <section class="aa-seccion">
+
+      <div class="aa-titulo-seccion">
+        <div>
+          <h2>Comprobantes de permisos de emergencia</h2>
+          <p>
+            Verificación de los documentos que respaldan los permisos
+            personales registrados como emergencia.
+          </p>
+        </div>
+      </div>
+
+      <!-- RESUMEN DE COMPROBANTES -->
+      <div class="aa-resumen">
+
+        <div class="aa-tarjeta-resumen">
+          <span>Total de permisos</span>
+          <strong>{{ resultado.auditoriaEmergencias.total }}</strong>
+        </div>
+
+        <div class="aa-tarjeta-resumen">
+          <span>Comprobantes verificados</span>
+          <strong>{{ resultado.auditoriaEmergencias.conComprobante }}</strong>
+        </div>
+
+        <div class="aa-tarjeta-resumen">
+          <span>Pendientes</span>
+          <strong>{{ resultado.auditoriaEmergencias.pendientes }}</strong>
+        </div>
+
+        <div class="aa-tarjeta-resumen">
+          <span>Vencidos</span>
+          <strong>{{ resultado.auditoriaEmergencias.vencidos }}</strong>
+        </div>
+
+        <div class="aa-tarjeta-resumen">
+          <span>Archivos no encontrados</span>
+          <strong>{{ resultado.auditoriaEmergencias.archivosNoEncontrados }}</strong>
+        </div>
+
+      </div>
+
+      <!-- TABLA DE COMPROBANTES -->
+      <div class="aa-tabla-contenedor">
+        <table class="aa-tabla">
+
+          <thead>
+            <tr>
+              <th>ID permiso</th>
+              <th>Correo institucional</th>
+              <th>Fecha del permiso</th>
+              <th>Estado del comprobante</th>
+              <th>Resultado de auditoría</th>
+              <th>Archivo encontrado</th>
+              <th>Fecha límite</th>
+              <th>Fecha de entrega</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (
+              item of resultado.auditoriaEmergencias.resultados;
+              track item.idpermisopersonal
+            ) {
+              <tr>
+                <td>{{ item.idpermisopersonal }}</td>
+                <td>{{ item.correo || '-' }}</td>
+                <td>{{ item.fecha || '-' }}</td>
+                <td>{{ item.estado_comprobante || 'Sin estado' }}</td>
+
+                <td>
+                  <span
+                    class="aa-estado"
+                    [class.aa-estado-ok]="item.estadoAuditoria === 'COMPROBANTE_VERIFICADO'"
+                    [class.aa-estado-error]="item.estadoAuditoria === 'VENCIDO' || item.estadoAuditoria === 'ARCHIVO_NO_ENCONTRADO'"
+                    [class.aa-estado-revision]="item.estadoAuditoria === 'PENDIENTE' || item.estadoAuditoria === 'SIN_COMPROBANTE'"
+                  >
+                    {{ nombreEstado(item.estadoAuditoria) }}
+                  </span>
+                </td>
+
+                <td>{{ item.archivoExiste ? 'Sí' : 'No' }}</td>
+                <td>{{ item.fecha_limite_comprobante || '-' }}</td>
+                <td>{{ item.fecha_entrega_comprobante || '-' }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="8">
+                  No se encontraron permisos de emergencia para auditar.
+                </td>
+              </tr>
+            }
+          </tbody>
+
+        </table>
+      </div>
+
+    </section>
+
     <!-- NOTA INFORMATIVA -->
     <div class="aa-nota">
       <strong>Importante:</strong>

@@ -4,6 +4,18 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 import { environment } from '../../../../../environments/environment';
 
+export interface ResultadoComprobanteEmergencia {
+  idpermisopersonal: number | string;
+  correo: string;
+  fecha: string;
+  emergencia: boolean;
+  estado_comprobante: string | null;
+  referenciadocumento: string | null;
+  fecha_limite_comprobante: string | null;
+  fecha_entrega_comprobante: string | null;
+  archivoExiste: boolean;
+  estadoAuditoria: string;
+}
 export interface ResultadoAuditoria {
   mensaje: string;
   solicitadoPor: string;
@@ -41,13 +53,22 @@ export interface ResultadoAuditoria {
     totalNoVerificables: number;
     resultados: any[];
   };
-  auditoriaTardias: {
+     auditoriaTardias: {
     totalLlegadasAnalizadas: number;
     totalCoinciden: number;
     totalInconsistencias: number;
     totalNoVerificables: number;
     resultados: any[];
   };
+  auditoriaEmergencias: {
+    total: number;
+    conComprobante: number;
+    pendientes: number;
+    vencidos: number;
+    archivosNoEncontrados: number;
+    resultados: ResultadoComprobanteEmergencia[];
+  };
+
 }
 
 interface ApiResponse<T> {

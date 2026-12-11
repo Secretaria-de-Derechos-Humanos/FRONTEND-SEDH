@@ -170,6 +170,11 @@ export class AuditoriaAsistenciaComponent {
 
   nombreEstado(estado: string): string {
     const nombres: Record<string, string> = {
+      COMPROBANTE_VERIFICADO: 'Comprobante verificado',
+      PENDIENTE: 'Pendiente de comprobante',
+      VENCIDO: 'Comprobante vencido',
+      ARCHIVO_NO_ENCONTRADO: 'Archivo no encontrado',
+      SIN_COMPROBANTE: 'Sin comprobante',
       con_respaldo: 'Con respaldo',
       inconsistencia_detectada: 'Inconsistencia detectada',
       requiere_revision: 'Requiere revisión',
@@ -403,6 +408,33 @@ export class AuditoriaAsistenciaComponent {
         ]),
       );
 
+      // -------------------------------------------------
+      // HOJA 4: COMPROBANTES DE EMERGENCIA
+      // -------------------------------------------------
+
+      const hojaEmergencias = crearHoja(
+        [
+          'ID permiso',
+          'Correo institucional',
+          'Fecha del permiso',
+          'Estado del comprobante',
+          'Resultado de auditoría',
+          'Archivo encontrado',
+          'Fecha límite de entrega',
+          'Fecha de entrega',
+        ],
+        data.auditoriaEmergencias.resultados.map((item) => [
+          item.idpermisopersonal,
+          item.correo || '',
+          item.fecha || '',
+          item.estado_comprobante || 'Sin estado',
+          this.nombreEstado(item.estadoAuditoria),
+          item.archivoExiste ? 'Sí' : 'No',
+          item.fecha_limite_comprobante || '',
+          item.fecha_entrega_comprobante || '',
+        ]),
+      );
+
       utils.book_append_sheet(
         libro,
         hojaAsistencia,
@@ -419,6 +451,11 @@ export class AuditoriaAsistenciaComponent {
         libro,
         hojaRevision,
         'Revision RRHH',
+      );
+        utils.book_append_sheet(
+        libro,
+        hojaEmergencias,
+        'Comprobantes emergencia',
       );
 
       writeFile(
